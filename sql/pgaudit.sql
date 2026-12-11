@@ -357,6 +357,27 @@ UPDATE public.test5
    SET col1 = 3
  RETURNING old.col2, new.col2;
 
+--
+-- Object logged because of:
+-- select (col2) on test5 (col2 is read via a whole-row reference, which
+-- reads all columns)
+SELECT test5
+  FROM public.test5;
+
+--
+-- Object logged because of:
+-- select (col2) on test5 (col2 is read via a whole-row reference passed to a
+-- function)
+SELECT row_to_json(test5)
+  FROM public.test5;
+
+--
+-- Object logged because of:
+-- select (col2) on test5 (col2 is read via a whole-row reference in RETURNING)
+UPDATE public.test5
+   SET col1 = 4
+ RETURNING test5;
+
 DROP TABLE test5;
 
 --

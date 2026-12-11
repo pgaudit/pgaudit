@@ -477,6 +477,49 @@ WARNING:  AUDIT: OBJECT,8,1,WRITE,UPDATE,TABLE,public.test5,"UPDATE public.test5
  baz  | baz
 (2 rows)
 
+--
+-- Object logged because of:
+-- select (col2) on test5 (col2 is read via a whole-row reference, which
+-- reads all columns)
+SELECT test5
+  FROM public.test5;
+WARNING:  AUDIT: OBJECT,9,1,READ,SELECT,TABLE,public.test5,"SELECT test5
+  FROM public.test5",<not logged>
+  test5  
+---------
+ (3,baz)
+ (3,baz)
+(2 rows)
+
+--
+-- Object logged because of:
+-- select (col2) on test5 (col2 is read via a whole-row reference passed to a
+-- function)
+SELECT row_to_json(test5)
+  FROM public.test5;
+WARNING:  AUDIT: OBJECT,10,1,READ,SELECT,TABLE,public.test5,"SELECT row_to_json(test5)
+  FROM public.test5",<not logged>
+       row_to_json       
+-------------------------
+ {"col1":3,"col2":"baz"}
+ {"col1":3,"col2":"baz"}
+(2 rows)
+
+--
+-- Object logged because of:
+-- select (col2) on test5 (col2 is read via a whole-row reference in RETURNING)
+UPDATE public.test5
+   SET col1 = 4
+ RETURNING test5;
+WARNING:  AUDIT: OBJECT,11,1,WRITE,UPDATE,TABLE,public.test5,"UPDATE public.test5
+   SET col1 = 4
+ RETURNING test5",<not logged>
+  test5  
+---------
+ (4,baz)
+ (4,baz)
+(2 rows)
+
 DROP TABLE test5;
 --
 -- Confirm that "long" parameter values will not be logged if pgaudit.log_parameter_max_size
