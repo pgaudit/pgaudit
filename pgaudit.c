@@ -1065,8 +1065,13 @@ audit_on_any_attribute(Oid relOid,
     AttrNumber index = -1;
     Bitmapset *tmpSet;
 
-    /* If bms is empty then check for any column match */
-    if (bms_is_empty(attributeSet))
+    /*
+     * If bms is empty or contains a whole-row reference then check for any
+     * column match
+     */
+    if (bms_is_empty(attributeSet) ||
+        bms_is_member(InvalidAttrNumber - FirstLowInvalidHeapAttributeNumber,
+                      attributeSet))
     {
         HeapTuple classTuple;
         AttrNumber nattrs;
