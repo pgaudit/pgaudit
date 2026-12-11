@@ -23,9 +23,6 @@ RUN dnf install -y https://download.postgresql.org/pub/repos/yum/reporpms/EL-9-`
 # Disable PostgreSQL in default repository
 RUN dnf -qy module disable postgresql
 
-# Enable PG19 repo (can be removed after the official release)
-RUN dnf config-manager --set-enabled pgdg19-updates-testing
-
 # Install PostgreSQL
 ENV PGVERSION=19
 
